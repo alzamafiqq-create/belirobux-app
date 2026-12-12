@@ -1,0 +1,70 @@
+cat > .github/workflows/build.yml <<'EOF'
+name: Build BELIROBUX APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Flutter APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Android Project
+        run: |
+          flutter create \
+            --platforms=android \
+            --project-name belirobux \
+            app
+
+      - name: Copy Application Source
+        run: |
+          cp pubspec.yaml app/pubspec.yaml
+          rm -rf app/lib
+          cp -r lib app/lib
+
+      - name: Configure Android Manifest
+        run: |
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />' \
+            app/android/app/src/main/AndroidManifest.xml
+
+          sed -i 's/android:label="app"/android:label="BELIROBUX"/' \
+            app/android/app/src/main/AndroidManifest.xml
+
+      - name: Install Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Release APK
+        working-directory: app
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BELIROBUX-APK
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+EOF
