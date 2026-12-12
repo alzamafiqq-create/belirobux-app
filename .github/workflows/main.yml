@@ -1,3 +1,4 @@
+
 name: Build BELIROBUX APK
 
 on:
@@ -34,7 +35,8 @@ jobs:
         run: |
           flutter create \
             --platforms=android \
-            --project-name belirobux \
+            --org com.belirobux \
+            --project-name app \
             app
 
       - name: Copy Application Source
@@ -45,11 +47,8 @@ jobs:
 
       - name: Configure Android Manifest
         run: |
-          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />' \
-            app/android/app/src/main/AndroidManifest.xml
-
-          sed -i 's/android:label="app"/android:label="BELIROBUX"/' \
-            app/android/app/src/main/AndroidManifest.xml
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.INTERNET" />' app/android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="app"/android:label="BELIROBUX"/' app/android/app/src/main/AndroidManifest.xml
 
       - name: Install Dependencies
         working-directory: app
@@ -66,3 +65,4 @@ jobs:
           path: app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
+          
